@@ -6,6 +6,8 @@
 [![SQLite](https://img.shields.io/badge/Database-Expo%20SQLite%20(Offline%20First)-003B57.svg)](https://docs.expo.dev/versions/latest/sdk/sqlite/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+**Author:** Anurag Gupta
+
 **LifeMate AI** is a complete, modern, professional Android Personal Expense Manager mobile application built with **React Native**, **Expo**, and **Expo Router**.
 
 Designed specifically as a real-world **B.Tech Computer Science & Engineering (CSE) Capstone / Final Year College Project**, it also serves as a production-grade personal finance tool and a standout portfolio project for software developer interviews and resumes.
