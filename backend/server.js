@@ -14,22 +14,37 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
+let lastDbError = null;
+let isConnecting = false;
+
+const sanitizeErrorMessage = (msg) =>
+  String(msg || 'Unknown error').replace(/mongodb(\+srv)?:\/\/[^@]+@/gi, 'mongodb$1://<credentials>@');
+
 // Connect to MongoDB Atlas
 const connectDB = async () => {
-  const uri = process.env.MONGODB_URI;
+  if (isConnecting || mongoose.connection.readyState === 1) return;
+
+  const rawUri = process.env.MONGODB_URI || '';
+  const uri = rawUri.trim().replace(/^["']|["']$/g, '');
+
   if (!uri || uri.includes('<db_username>')) {
-    console.warn(
-      '⚠️  MONGODB_URI contains placeholder <db_username>. Replace it in backend/.env with your actual MongoDB Atlas username.'
-    );
+    lastDbError = 'MONGODB_URI is missing or still contains <db_username> placeholder.';
+    console.warn('⚠️  ' + lastDbError);
     return;
   }
 
+  isConnecting = true;
   try {
-    await mongoose.connect(uri);
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+    lastDbError = null;
     console.log('✅ Connected to MongoDB Atlas successfully');
     await ensureDefaults();
   } catch (err) {
-    console.error('❌ MongoDB Atlas connection error:', err.message);
+    lastDbError = sanitizeErrorMessage(err.message);
+    console.error('❌ MongoDB Atlas connection error:', lastDbError);
+    setTimeout(connectDB, 15000);
+  } finally {
+    isConnecting = false;
   }
 };
 
@@ -57,17 +72,22 @@ const ensureDefaults = async () => {
 const requireDB = (req, res, next) => {
   if (mongoose.connection.readyState !== 1) {
     return res.status(503).json({
-      error: 'Database not connected. Check MONGODB_URI in backend/.env',
+      error: lastDbError || 'Database not connected. Check MONGODB_URI and Atlas Network Access.',
     });
   }
   next();
 };
 
 // Health Check
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  if (mongoose.connection.readyState === 0 && !isConnecting) {
+    await connectDB();
+  }
+  const connected = mongoose.connection.readyState === 1;
   res.json({
     ok: true,
-    dbConnected: mongoose.connection.readyState === 1,
+    dbConnected: connected,
+    ...(connected ? {} : { dbError: lastDbError || 'Connecting to MongoDB...' }),
     timestamp: new Date().toISOString(),
   });
 });
