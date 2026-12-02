@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "LifeMate AI",
+    "slug": "lifemate-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "lifemateai",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#172554"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lifemateai.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#172554",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
+      },
+      "package": "com.lifemateai.app",
+      "permissions": [
+        "RECEIVE_BOOT_COMPLETED",
+        "SCHEDULE_EXACT_ALARM"
+      ]
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-sharing",
+      "expo-notifications"
+    ]
+  }
+}
