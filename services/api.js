@@ -1,19 +1,15 @@
-import { Platform } from 'react-native';
+const RENDER_API_URL = 'https://ai-expenses-tracker-ddrm.onrender.com/api';
 
 const getDefaultApiUrl = () => {
   if (process.env.EXPO_PUBLIC_API_URL) {
-    return process.env.EXPO_PUBLIC_API_URL.replace(/\/$/, '');
+    return process.env.EXPO_PUBLIC_API_URL.trim().replace(/\/$/, '');
   }
-  if (Platform.OS === 'android') {
-    // 10.0.2.2 maps to host localhost on Android Emulator
-    return 'http://10.0.2.2:5000/api';
-  }
-  return 'http://localhost:5000/api';
+  return RENDER_API_URL;
 };
 
 export const API_BASE_URL = getDefaultApiUrl();
 
-export const requestApi = async (endpoint, options = {}, timeoutMs = 4000) => {
+export const requestApi = async (endpoint, options = {}, timeoutMs = 15000) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -37,9 +33,9 @@ export const requestApi = async (endpoint, options = {}, timeoutMs = 4000) => {
   }
 };
 
-export const checkBackendHealth = async () => {
+export const checkBackendHealth = async (timeoutMs = 15000) => {
   try {
-    const res = await requestApi('/health', { method: 'GET' }, 1800);
+    const res = await requestApi('/health', { method: 'GET' }, timeoutMs);
     return Boolean(res?.ok && res?.dbConnected);
   } catch {
     return false;

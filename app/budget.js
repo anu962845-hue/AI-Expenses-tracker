@@ -7,7 +7,8 @@ import {
   TouchableOpacity,
   TextInput,
   Modal,
-  Alert
+  Alert,
+  Platform
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
@@ -78,7 +79,14 @@ export default function BudgetScreen() {
     await refreshData();
   };
 
-  const handleDeleteCategoryBudget = (id, catName) => {
+  const handleDeleteCategoryBudget = async (id, catName) => {
+    if (Platform.OS === 'web') {
+      if (window.confirm(`Are you sure you want to remove the budget limit for ${catName}?`)) {
+        await deleteCategoryBudget(id);
+        await loadBudgetData();
+      }
+      return;
+    }
     Alert.alert(
       'Remove Category Budget',
       `Are you sure you want to remove the specific budget limit for ${catName}?`,
@@ -248,7 +256,7 @@ export default function BudgetScreen() {
 
             return (
               <View
-                key={cb.id}
+                key={String(cb.id ?? cb._id)}
                 style={[styles.catCard, { backgroundColor: theme.card, borderColor: theme.border }]}
               >
                 <View style={styles.catHeader}>
@@ -265,7 +273,7 @@ export default function BudgetScreen() {
                   </View>
 
                   <TouchableOpacity
-                    onPress={() => handleDeleteCategoryBudget(cb.id, cb.category)}
+                    onPress={() => handleDeleteCategoryBudget(cb.id ?? cb._id, cb.category)}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
                     <Ionicons name="trash-outline" size={18} color={theme.textMuted} />

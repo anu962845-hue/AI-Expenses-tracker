@@ -7,7 +7,8 @@ import {
   TouchableOpacity,
   TextInput,
   Modal,
-  Alert
+  Alert,
+  Platform
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
@@ -78,14 +79,22 @@ export default function SavingsScreen() {
       Alert.alert('Invalid Amount', 'Please enter a valid amount to deposit.');
       return;
     }
-    await adjustSavingsGoalAmount(selectedGoal.id, parsed);
+    await adjustSavingsGoalAmount(selectedGoal.id ?? selectedGoal._id, parsed);
     setShowDepositModal(false);
     setDepositAmount('');
     setSelectedGoal(null);
     await loadGoals();
   };
 
-  const handleDeleteGoal = (g) => {
+  const handleDeleteGoal = async (g) => {
+    const goalId = g.id ?? g._id;
+    if (Platform.OS === 'web') {
+      if (window.confirm(`Are you sure you want to remove the goal "${g.title}"?`)) {
+        await deleteSavingsGoal(goalId);
+        await loadGoals();
+      }
+      return;
+    }
     Alert.alert(
       'Delete Savings Goal',
       `Are you sure you want to remove the goal "${g.title}"?`,
@@ -95,7 +104,7 @@ export default function SavingsScreen() {
           text: 'Delete',
           style: 'destructive',
           onPress: async () => {
-            await deleteSavingsGoal(g.id);
+            await deleteSavingsGoal(goalId);
             await loadGoals();
           },
         },
@@ -185,7 +194,7 @@ export default function SavingsScreen() {
 
             return (
               <View
-                key={g.id}
+                key={String(g.id ?? g._id)}
                 style={[
                   styles.goalCard,
                   {

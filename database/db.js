@@ -3,11 +3,18 @@ import { requestApi, checkBackendHealth } from '../services/api';
 
 let dbInstance = null;
 let mongoConnected = false;
+let lastHealthCheckAt = 0;
 
 export const getConnectionMode = () => (mongoConnected ? 'mongodb' : 'sqlite');
 
-export const refreshConnectionMode = async () => {
-  mongoConnected = await checkBackendHealth();
+export const refreshConnectionMode = async (force = false) => {
+  const now = Date.now();
+  // Avoid redundant /health pings if already connected within last 30s
+  if (!force && mongoConnected && now - lastHealthCheckAt < 30000) {
+    return getConnectionMode();
+  }
+  mongoConnected = await checkBackendHealth(15000);
+  lastHealthCheckAt = now;
   return getConnectionMode();
 };
 
@@ -86,7 +93,8 @@ export const initDatabase = async () => {
   }
 
   // Check if MongoDB Atlas backend API is active
-  mongoConnected = await checkBackendHealth();
+  mongoConnected = await checkBackendHealth(15000);
+  lastHealthCheckAt = Date.now();
 };
 
 const withMongoFallback = async (mongoFn, sqliteFn) => {
