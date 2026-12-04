@@ -11,6 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../../context/AppContext';
 import { getAllTransactions, getCategoryExpenseBreakdown } from '../../database/db';
+import { exportFinancialReportPDF } from '../../services/pdfService';
 import { formatCurrency } from '../../utils/formatters';
 import { EXPENSE_CATEGORIES, COLORS } from '../../constants/theme';
 
@@ -284,6 +285,15 @@ export default function AnalyticsScreen() {
           </View>
         </View>
 
+        <TouchableOpacity
+          style={[styles.pdfBtn, { backgroundColor: COLORS.primary }]}
+          onPress={exportFinancialReportPDF}
+          activeOpacity={0.85}
+        >
+          <Ionicons name="document-text-outline" size={18} color="#FFFFFF" />
+          <Text style={styles.pdfBtnText}>Download / Export PDF Report</Text>
+        </TouchableOpacity>
+
         <View style={{ height: 40 }} />
       </ScrollView>
     </View>
@@ -453,6 +463,20 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   sumVal: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  pdfBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 16,
+    marginBottom: 8,
+  },
+  pdfBtnText: {
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '700',
   },

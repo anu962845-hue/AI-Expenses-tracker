@@ -12,8 +12,10 @@ import {
   Platform
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useApp } from '../../context/AppContext';
 import { exportTransactionsToCSV } from '../../services/exportService';
+import { exportFinancialReportPDF } from '../../services/pdfService';
 import {
   getNotificationSettings,
   saveNotificationSettings,
@@ -22,6 +24,7 @@ import {
 import { CURRENCIES, COLORS } from '../../constants/theme';
 
 export default function ProfileScreen() {
+  const router = useRouter();
   const {
     theme,
     isDark,
@@ -250,6 +253,71 @@ export default function ProfileScreen() {
           </View>
         </View>
 
+        {/* Section: Smart Features */}
+        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>Tools & Social Finance</Text>
+        <View style={[styles.settingsGroup, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          <TouchableOpacity style={styles.settingRow} onPress={() => router.push('/contacts')}>
+            <View style={styles.settingLeft}>
+              <View style={[styles.settingIcon, { backgroundColor: '#D1FAE5' }]}>
+                <Ionicons name="people-outline" size={18} color={COLORS.success} />
+              </View>
+              <View>
+                <Text style={[styles.settingLabel, { color: theme.text }]}>Contacts</Text>
+                <Text style={[styles.settingSub, { color: theme.textSecondary }]}>Manage friends & UPI IDs for splitting</Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.settingRow, { borderTopWidth: 1, borderTopColor: theme.border }]}
+            onPress={() => router.push('/split-expenses')}
+          >
+            <View style={styles.settingLeft}>
+              <View style={[styles.settingIcon, { backgroundColor: '#FEF3C7' }]}>
+                <Ionicons name="git-branch-outline" size={18} color="#D97706" />
+              </View>
+              <View>
+                <Text style={[styles.settingLabel, { color: theme.text }]}>Split Expenses</Text>
+                <Text style={[styles.settingSub, { color: theme.textSecondary }]}>Track shared bills & pending settlements</Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.settingRow, { borderTopWidth: 1, borderTopColor: theme.border }]}
+            onPress={() => router.push('/receipt-scanner')}
+          >
+            <View style={styles.settingLeft}>
+              <View style={[styles.settingIcon, { backgroundColor: '#E0F2FE' }]}>
+                <Ionicons name="scan-outline" size={18} color="#0284C7" />
+              </View>
+              <View>
+                <Text style={[styles.settingLabel, { color: theme.text }]}>Receipt Scanner</Text>
+                <Text style={[styles.settingSub, { color: theme.textSecondary }]}>Scan photo or parse bill SMS text</Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.settingRow, { borderTopWidth: 1, borderTopColor: theme.border }]}
+            onPress={() => router.push('/notifications')}
+          >
+            <View style={styles.settingLeft}>
+              <View style={[styles.settingIcon, { backgroundColor: '#FEE2E2' }]}>
+                <Ionicons name="notifications-outline" size={18} color={COLORS.expense} />
+              </View>
+              <View>
+                <Text style={[styles.settingLabel, { color: theme.text }]}>Notification Center</Text>
+                <Text style={[styles.settingSub, { color: theme.textSecondary }]}>View live alerts & test push reminders</Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
+          </TouchableOpacity>
+        </View>
+
         {/* Section: Notifications */}
         <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>Notifications & Reminders</Text>
         <View style={[styles.settingsGroup, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -311,6 +379,25 @@ export default function ProfileScreen() {
                 <Text style={[styles.settingLabel, { color: theme.text }]}>Export Transactions to CSV</Text>
                 <Text style={[styles.settingSub, { color: theme.textSecondary }]}>
                   Save spreadsheet backup or share file
+                </Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={theme.textMuted} />
+          </TouchableOpacity>
+
+          {/* Export Financial Statement PDF */}
+          <TouchableOpacity
+            style={[styles.settingRow, { borderTopWidth: 1, borderTopColor: theme.border }]}
+            onPress={exportFinancialReportPDF}
+          >
+            <View style={styles.settingLeft}>
+              <View style={[styles.settingIcon, { backgroundColor: '#DBEAFE' }]}>
+                <Ionicons name="document-text-outline" size={18} color={COLORS.secondary} />
+              </View>
+              <View>
+                <Text style={[styles.settingLabel, { color: theme.text }]}>Export PDF Statement</Text>
+                <Text style={[styles.settingSub, { color: theme.textSecondary }]}>
+                  Generate printable PDF financial report
                 </Text>
               </View>
             </View>

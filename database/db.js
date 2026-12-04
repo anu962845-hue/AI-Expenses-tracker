@@ -77,6 +77,33 @@ export const initDatabase = async () => {
     );
   `);
 
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS contacts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      phone TEXT,
+      email TEXT,
+      upiId TEXT,
+      tag TEXT DEFAULT 'Friend',
+      createdAt TEXT
+    );
+  `);
+
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS split_expenses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      totalAmount REAL NOT NULL,
+      category TEXT DEFAULT 'Food',
+      date TEXT NOT NULL,
+      paidBy TEXT DEFAULT 'You',
+      splitType TEXT DEFAULT 'equal',
+      notes TEXT,
+      participantsJson TEXT NOT NULL,
+      createdAt TEXT
+    );
+  `);
+
   const existingUser = await db.getFirstAsync('SELECT * FROM users LIMIT 1;');
   if (!existingUser) {
     const now = new Date().toISOString();
@@ -648,6 +675,186 @@ export const updateUserProfile = async ({ name, email, currency }) => {
 };
 
 // ==========================================
+// CONTACTS
+// ==========================================
+
+export const getAllContacts = async () => {
+  return withMongoFallback(
+    async () => {
+      return await requestApi('/contacts');
+    },
+    async () => {
+      const db = await getDatabase();
+      return await db.getAllAsync('SELECT * FROM contacts ORDER BY name ASC;');
+    }
+  );
+};
+
+export const addContact = async ({ name, phone = '', email = '', upiId = '', tag = 'Friend' }) => {
+  return withMongoFallback(
+    async () => {
+      const created = await requestApi('/contacts', {
+        method: 'POST',
+        body: JSON.stringify({ name, phone, email, upiId, tag }),
+      });
+      return created.id || created._id;
+    },
+    async () => {
+      const db = await getDatabase();
+      const res = await db.runAsync(
+        'INSERT INTO contacts (name, phone, email, upiId, tag, createdAt) VALUES (?, ?, ?, ?, ?, ?);',
+        [name, phone, email, upiId, tag, new Date().toISOString()]
+      );
+      return res.lastInsertRowId;
+    }
+  );
+};
+
+export const updateContact = async (id, { name, phone = '', email = '', upiId = '', tag = 'Friend' }) => {
+  return withMongoFallback(
+    async () => {
+      await requestApi(`/contacts/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ name, phone, email, upiId, tag }),
+      });
+    },
+    async () => {
+      const db = await getDatabase();
+      await db.runAsync(
+        'UPDATE contacts SET name = ?, phone = ?, email = ?, upiId = ?, tag = ? WHERE id = ?;',
+        [name, phone, email, upiId, tag, id]
+      );
+    }
+  );
+};
+
+export const deleteContact = async (id) => {
+  return withMongoFallback(
+    async () => {
+      await requestApi(`/contacts/${id}`, { method: 'DELETE' });
+    },
+    async () => {
+      const db = await getDatabase();
+      await db.runAsync('DELETE FROM contacts WHERE id = ?;', [id]);
+    }
+  );
+};
+
+// ==========================================
+// SPLIT EXPENSES
+// ==========================================
+
+export const getAllSplitExpenses = async () => {
+  return withMongoFallback(
+    async () => {
+      return await requestApi('/splits');
+    },
+    async () => {
+      const db = await getDatabase();
+      const rows = await db.getAllAsync('SELECT * FROM split_expenses ORDER BY date DESC, id DESC;');
+      return rows.map((r) => ({
+        ...r,
+        participants: (() => {
+          try {
+            return JSON.parse(r.participantsJson || '[]');
+          } catch {
+            return [];
+          }
+        })(),
+      }));
+    }
+  );
+};
+
+export const addSplitExpense = async ({
+  title,
+  totalAmount,
+  category = 'Food',
+  date,
+  paidBy = 'You',
+  splitType = 'equal',
+  notes = '',
+  participants = [],
+}) => {
+  const payload = {
+    title,
+    totalAmount: Number(totalAmount),
+    category,
+    date,
+    paidBy,
+    splitType,
+    notes,
+    participants,
+  };
+
+  return withMongoFallback(
+    async () => {
+      const created = await requestApi('/splits', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      return created.id || created._id;
+    },
+    async () => {
+      const db = await getDatabase();
+      const res = await db.runAsync(
+        `INSERT INTO split_expenses (title, totalAmount, category, date, paidBy, splitType, notes, participantsJson, createdAt)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+        [
+          payload.title,
+          payload.totalAmount,
+          payload.category,
+          payload.date,
+          payload.paidBy,
+          payload.splitType,
+          payload.notes,
+          JSON.stringify(payload.participants),
+          new Date().toISOString(),
+        ]
+      );
+      return res.lastInsertRowId;
+    }
+  );
+};
+
+export const toggleSplitParticipantPaid = async (splitId, participantIndex, isPaid) => {
+  return withMongoFallback(
+    async () => {
+      return await requestApi(`/splits/${splitId}/settle`, {
+        method: 'PATCH',
+        body: JSON.stringify({ participantIndex, isPaid }),
+      });
+    },
+    async () => {
+      const db = await getDatabase();
+      const row = await db.getFirstAsync('SELECT * FROM split_expenses WHERE id = ?;', [splitId]);
+      if (!row) return;
+      const participants = JSON.parse(row.participantsJson || '[]');
+      if (participants[participantIndex]) {
+        participants[participantIndex].isPaid =
+          isPaid !== undefined ? Boolean(isPaid) : !participants[participantIndex].isPaid;
+        await db.runAsync('UPDATE split_expenses SET participantsJson = ? WHERE id = ?;', [
+          JSON.stringify(participants),
+          splitId,
+        ]);
+      }
+    }
+  );
+};
+
+export const deleteSplitExpense = async (splitId) => {
+  return withMongoFallback(
+    async () => {
+      await requestApi(`/splits/${splitId}`, { method: 'DELETE' });
+    },
+    async () => {
+      const db = await getDatabase();
+      await db.runAsync('DELETE FROM split_expenses WHERE id = ?;', [splitId]);
+    }
+  );
+};
+
+// ==========================================
 // DATA MANAGEMENT (CLEAR & DEMO SEED)
 // ==========================================
 
@@ -662,6 +869,8 @@ export const clearAllData = async () => {
         DELETE FROM transactions;
         DELETE FROM budgets;
         DELETE FROM savings_goals;
+        DELETE FROM contacts;
+        DELETE FROM split_expenses;
       `);
     }
   );
@@ -678,6 +887,8 @@ export const seedSampleData = async () => {
         DELETE FROM transactions;
         DELETE FROM budgets;
         DELETE FROM savings_goals;
+        DELETE FROM contacts;
+        DELETE FROM split_expenses;
       `);
 
       const now = new Date();
@@ -740,6 +951,59 @@ export const seedSampleData = async () => {
       await db.runAsync(
         'INSERT INTO savings_goals (title, targetAmount, savedAmount, deadline, createdAt) VALUES (?, ?, ?, ?, ?);',
         ['Goa College Trip 2027', 15000, 6000, `${year + 1}-02-15`, new Date().toISOString()]
+      );
+
+      const c1 = await db.runAsync(
+        'INSERT INTO contacts (name, phone, email, upiId, tag, createdAt) VALUES (?, ?, ?, ?, ?, ?);',
+        ['Rahul Sharma', '+91 98765 43210', 'rahul@college.edu', 'rahul@upi', 'Roommate', new Date().toISOString()]
+      );
+      const c2 = await db.runAsync(
+        'INSERT INTO contacts (name, phone, email, upiId, tag, createdAt) VALUES (?, ?, ?, ?, ?, ?);',
+        ['Priya Verma', '+91 91234 56789', 'priya@college.edu', 'priya@okicici', 'Friend', new Date().toISOString()]
+      );
+      const c3 = await db.runAsync(
+        'INSERT INTO contacts (name, phone, email, upiId, tag, createdAt) VALUES (?, ?, ?, ?, ?, ?);',
+        ['Amit Patel', '+91 99887 76655', 'amit@college.edu', 'amit@ybl', 'Classmate', new Date().toISOString()]
+      );
+
+      await db.runAsync(
+        `INSERT INTO split_expenses (title, totalAmount, category, date, paidBy, splitType, notes, participantsJson, createdAt)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+        [
+          'Hostel Pizza Night',
+          1200,
+          'Food',
+          `${year}-${monthStr}-18`,
+          'You',
+          'equal',
+          'Dominoz group order',
+          JSON.stringify([
+            { contactId: 'you', name: 'You', shareAmount: 400, isPaid: true },
+            { contactId: String(c1.lastInsertRowId), name: 'Rahul Sharma', shareAmount: 400, isPaid: false },
+            { contactId: String(c2.lastInsertRowId), name: 'Priya Verma', shareAmount: 400, isPaid: true },
+          ]),
+          new Date().toISOString(),
+        ]
+      );
+
+      await db.runAsync(
+        `INSERT INTO split_expenses (title, totalAmount, category, date, paidBy, splitType, notes, participantsJson, createdAt)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+        [
+          'Cab to Tech Fest',
+          600,
+          'Travel',
+          `${year}-${monthStr}-22`,
+          'Rahul Sharma',
+          'equal',
+          'Shared Uber ride',
+          JSON.stringify([
+            { contactId: 'you', name: 'You', shareAmount: 200, isPaid: false },
+            { contactId: String(c1.lastInsertRowId), name: 'Rahul Sharma', shareAmount: 200, isPaid: true },
+            { contactId: String(c3.lastInsertRowId), name: 'Amit Patel', shareAmount: 200, isPaid: false },
+          ]),
+          new Date().toISOString(),
+        ]
       );
     }
   );

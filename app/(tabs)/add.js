@@ -58,9 +58,27 @@ export default function AddScreen() {
 
       {/* Helpful Shortcuts */}
       <View style={[styles.secondarySection, { borderTopColor: theme.border }]}>
-        <Text style={[styles.sectionHeading, { color: theme.textSecondary }]}>Other Quick Actions</Text>
+        <Text style={[styles.sectionHeading, { color: theme.textSecondary }]}>Smart Tools & Shortcuts</Text>
 
         <View style={styles.secondaryRow}>
+          <TouchableOpacity
+            style={[styles.smallBtn, { backgroundColor: theme.card, borderColor: theme.border }]}
+            onPress={() => router.push('/receipt-scanner')}
+          >
+            <Ionicons name="scan-outline" size={18} color="#0284C7" />
+            <Text style={[styles.smallBtnText, { color: theme.text }]}>Scan Receipt</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.smallBtn, { backgroundColor: theme.card, borderColor: theme.border }]}
+            onPress={() => router.push('/split-expenses')}
+          >
+            <Ionicons name="git-branch-outline" size={18} color="#D97706" />
+            <Text style={[styles.smallBtnText, { color: theme.text }]}>Split Expense</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={[styles.secondaryRow, { marginTop: 10 }]}>
           <TouchableOpacity
             style={[styles.smallBtn, { backgroundColor: theme.card, borderColor: theme.border }]}
             onPress={() => router.push('/budget')}
@@ -71,10 +89,10 @@ export default function AddScreen() {
 
           <TouchableOpacity
             style={[styles.smallBtn, { backgroundColor: theme.card, borderColor: theme.border }]}
-            onPress={() => router.push('/savings')}
+            onPress={() => router.push('/contacts')}
           >
-            <Ionicons name="flag-outline" size={18} color={COLORS.accent} />
-            <Text style={[styles.smallBtnText, { color: theme.text }]}>Savings Goals</Text>
+            <Ionicons name="people-outline" size={18} color={COLORS.success} />
+            <Text style={[styles.smallBtnText, { color: theme.text }]}>Contacts</Text>
           </TouchableOpacity>
         </View>
       </View>

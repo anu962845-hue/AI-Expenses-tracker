@@ -27,6 +27,30 @@ export const QuickActions = () => {
       onPress: () => router.push('/add-income'),
     },
     {
+      id: 'receipt-scanner',
+      label: 'Scan Receipt',
+      icon: 'scan',
+      color: '#0284C7',
+      bg: '#E0F2FE',
+      onPress: () => router.push('/receipt-scanner'),
+    },
+    {
+      id: 'split-expenses',
+      label: 'Split Bill',
+      icon: 'git-branch',
+      color: '#D97706',
+      bg: '#FEF3C7',
+      onPress: () => router.push('/split-expenses'),
+    },
+    {
+      id: 'contacts',
+      label: 'Contacts',
+      icon: 'people',
+      color: '#059669',
+      bg: '#D1FAE5',
+      onPress: () => router.push('/contacts'),
+    },
+    {
       id: 'budget',
       label: 'Budget',
       icon: 'wallet',
@@ -38,8 +62,8 @@ export const QuickActions = () => {
       id: 'savings',
       label: 'Savings',
       icon: 'flag',
-      color: COLORS.accent,
-      bg: COLORS.accentLight,
+      color: '#EA580C',
+      bg: '#FFEDD5',
       onPress: () => router.push('/savings'),
     },
     {
@@ -55,7 +79,7 @@ export const QuickActions = () => {
   return (
     <View style={styles.container}>
       <Text style={[styles.sectionTitle, { color: theme.text }]}>Quick Actions</Text>
-      <View style={styles.row}>
+      <View style={styles.grid}>
         {actions.map((act) => (
           <TouchableOpacity
             key={act.id}
@@ -86,19 +110,20 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginBottom: 12,
   },
-  row: {
+  grid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    rowGap: 14,
   },
   actionBtn: {
     alignItems: 'center',
-    flex: 1,
+    width: '24%',
   },
   iconCircle: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 6,

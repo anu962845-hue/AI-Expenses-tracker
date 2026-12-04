@@ -20,6 +20,7 @@ import { TransactionItem } from '../../components/TransactionItem';
 import { TransactionActionModal } from '../../components/TransactionActionModal';
 import { CategoryBreakdown } from '../../components/CategoryBreakdown';
 import { getCategoryExpenseBreakdown, deleteTransaction } from '../../database/db';
+import { getSmartNotifications } from '../../services/notificationService';
 import { COLORS } from '../../constants/theme';
 
 export default function HomeScreen() {
@@ -27,6 +28,7 @@ export default function HomeScreen() {
   const { theme, isDark, user, currency, metrics, recentTransactions, refreshData } = useApp();
   const [refreshing, setRefreshing] = useState(false);
   const [categories, setCategories] = useState([]);
+  const [notifCount, setNotifCount] = useState(0);
   const [selectedTx, setSelectedTx] = useState(null);
   const [modalMode, setModalMode] = useState('details'); // 'details' | 'confirm-delete'
 
@@ -40,9 +42,13 @@ export default function HomeScreen() {
 
   const loadCategoryData = useCallback(async () => {
     const now = new Date();
-    const data = await getCategoryExpenseBreakdown(now.getMonth() + 1, now.getFullYear());
+    const [data, alerts] = await Promise.all([
+      getCategoryExpenseBreakdown(now.getMonth() + 1, now.getFullYear()),
+      getSmartNotifications(currency),
+    ]);
     setCategories(data);
-  }, []);
+    setNotifCount((alerts || []).length);
+  }, [currency]);
 
   useFocusEffect(
     useCallback(() => {
@@ -117,14 +123,30 @@ export default function HomeScreen() {
             <Text style={[styles.dateText, { color: theme.textMuted }]}>{formattedDate}</Text>
           </View>
 
-          <TouchableOpacity
-            style={[styles.aiChip, { backgroundColor: isDark ? '#1E293B' : '#EDE9FE' }]}
-            onPress={() => router.push('/ai-insights')}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="sparkles" size={16} color="#8B5CF6" />
-            <Text style={styles.aiChipText}>LifeMate AI</Text>
-          </TouchableOpacity>
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              style={[styles.bellBtn, { backgroundColor: theme.card, borderColor: theme.border }]}
+              onPress={() => router.push('/notifications')}
+              activeOpacity={0.7}
+              accessibilityLabel="Notifications"
+            >
+              <Ionicons name="notifications-outline" size={19} color={theme.text} />
+              {notifCount > 0 && (
+                <View style={styles.bellBadge}>
+                  <Text style={styles.bellBadgeText}>{notifCount > 9 ? '9+' : notifCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.aiChip, { backgroundColor: isDark ? '#1E293B' : '#EDE9FE' }]}
+              onPress={() => router.push('/ai-insights')}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="sparkles" size={16} color="#8B5CF6" />
+              <Text style={styles.aiChipText}>LifeMate AI</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Total Balance Luxury Card */}
@@ -237,6 +259,37 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: '#C4B5FD',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  bellBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  bellBadge: {
+    position: 'absolute',
+    top: -3,
+    right: -3,
+    minWidth: 17,
+    height: 17,
+    borderRadius: 9,
+    backgroundColor: COLORS.expense,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 3,
+  },
+  bellBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 9,
+    fontWeight: '800',
   },
   aiChipText: {
     color: '#7C3AED',

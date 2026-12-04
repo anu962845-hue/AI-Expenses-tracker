@@ -7,6 +7,8 @@ const User = require('./models/User');
 const Transaction = require('./models/Transaction');
 const Budget = require('./models/Budget');
 const SavingsGoal = require('./models/SavingsGoal');
+const Contact = require('./models/Contact');
+const SplitExpense = require('./models/SplitExpense');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -502,6 +504,124 @@ app.delete('/api/savings/:id', requireDB, async (req, res) => {
 });
 
 // ==========================================
+// CONTACTS
+// ==========================================
+
+app.get('/api/contacts', requireDB, async (req, res) => {
+  try {
+    const contacts = await Contact.find().sort({ name: 1 });
+    res.json(contacts);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/contacts', requireDB, async (req, res) => {
+  try {
+    const { name, phone = '', email = '', upiId = '', tag = 'Friend' } = req.body;
+    const contact = await Contact.create({ name, phone, email, upiId, tag });
+    res.status(201).json(contact);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.put('/api/contacts/:id', requireDB, async (req, res) => {
+  try {
+    const { name, phone, email, upiId, tag } = req.body;
+    const updated = await Contact.findByIdAndUpdate(
+      req.params.id,
+      { name, phone: phone || '', email: email || '', upiId: upiId || '', tag: tag || 'Friend' },
+      { new: true }
+    );
+    if (!updated) return res.status(404).json({ error: 'Contact not found' });
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/contacts/:id', requireDB, async (req, res) => {
+  try {
+    await Contact.findByIdAndDelete(req.params.id);
+    res.json({ deleted: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// ==========================================
+// SPLIT EXPENSES
+// ==========================================
+
+app.get('/api/splits', requireDB, async (req, res) => {
+  try {
+    const splits = await SplitExpense.find().sort({ date: -1, _id: -1 });
+    res.json(splits);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/splits', requireDB, async (req, res) => {
+  try {
+    const {
+      title,
+      totalAmount,
+      category = 'Food',
+      date,
+      paidBy = 'You',
+      splitType = 'equal',
+      notes = '',
+      participants = [],
+    } = req.body;
+    const split = await SplitExpense.create({
+      title,
+      totalAmount: Number(totalAmount),
+      category,
+      date,
+      paidBy,
+      splitType,
+      notes,
+      participants,
+    });
+    res.status(201).json(split);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.patch('/api/splits/:id/settle', requireDB, async (req, res) => {
+  try {
+    const { participantIndex, isPaid } = req.body;
+    const split = await SplitExpense.findById(req.params.id);
+    if (!split) return res.status(404).json({ error: 'Split expense not found' });
+
+    if (
+      participantIndex !== undefined &&
+      split.participants[participantIndex]
+    ) {
+      split.participants[participantIndex].isPaid =
+        isPaid !== undefined ? Boolean(isPaid) : !split.participants[participantIndex].isPaid;
+      split.markModified('participants');
+      await split.save();
+    }
+    res.json(split);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/splits/:id', requireDB, async (req, res) => {
+  try {
+    await SplitExpense.findByIdAndDelete(req.params.id);
+    res.json({ deleted: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// ==========================================
 // DATA SEED & CLEAR
 // ==========================================
 
@@ -511,6 +631,8 @@ app.delete('/api/data/clear', requireDB, async (req, res) => {
       Transaction.deleteMany({}),
       Budget.deleteMany({}),
       SavingsGoal.deleteMany({}),
+      Contact.deleteMany({}),
+      SplitExpense.deleteMany({}),
     ]);
     res.json({ cleared: true });
   } catch (err) {
@@ -524,6 +646,8 @@ app.post('/api/data/seed', requireDB, async (req, res) => {
       Transaction.deleteMany({}),
       Budget.deleteMany({}),
       SavingsGoal.deleteMany({}),
+      Contact.deleteMany({}),
+      SplitExpense.deleteMany({}),
     ]);
 
     const now = new Date();
@@ -558,6 +682,43 @@ app.post('/api/data/seed', requireDB, async (req, res) => {
       { title: 'M2 MacBook Pro for Development', targetAmount: 95000, savedAmount: 48000, deadline: `${year}-12-31` },
       { title: 'Emergency Reserve Fund', targetAmount: 25000, savedAmount: 18500, deadline: `${year}-09-30` },
       { title: 'Goa College Trip 2027', targetAmount: 15000, savedAmount: 6000, deadline: `${year + 1}-02-15` },
+    ]);
+
+    const seededContacts = await Contact.insertMany([
+      { name: 'Rahul Sharma', phone: '+91 98765 43210', email: 'rahul@college.edu', upiId: 'rahul@upi', tag: 'Roommate' },
+      { name: 'Priya Verma', phone: '+91 91234 56789', email: 'priya@college.edu', upiId: 'priya@okicici', tag: 'Friend' },
+      { name: 'Amit Patel', phone: '+91 99887 76655', email: 'amit@college.edu', upiId: 'amit@ybl', tag: 'Classmate' },
+    ]);
+
+    await SplitExpense.insertMany([
+      {
+        title: 'Hostel Pizza Night',
+        totalAmount: 1200,
+        category: 'Food',
+        date: `${year}-${monthStr}-18`,
+        paidBy: 'You',
+        splitType: 'equal',
+        notes: 'Dominoz group order',
+        participants: [
+          { contactId: 'you', name: 'You', shareAmount: 400, isPaid: true },
+          { contactId: seededContacts[0]._id.toString(), name: 'Rahul Sharma', shareAmount: 400, isPaid: false },
+          { contactId: seededContacts[1]._id.toString(), name: 'Priya Verma', shareAmount: 400, isPaid: true },
+        ],
+      },
+      {
+        title: 'Cab to Tech Fest',
+        totalAmount: 600,
+        category: 'Travel',
+        date: `${year}-${monthStr}-22`,
+        paidBy: 'Rahul Sharma',
+        splitType: 'equal',
+        notes: 'Shared Uber ride',
+        participants: [
+          { contactId: 'you', name: 'You', shareAmount: 200, isPaid: false },
+          { contactId: seededContacts[0]._id.toString(), name: 'Rahul Sharma', shareAmount: 200, isPaid: true },
+          { contactId: seededContacts[2]._id.toString(), name: 'Amit Patel', shareAmount: 200, isPaid: false },
+        ],
+      },
     ]);
 
     res.json({ seeded: true });

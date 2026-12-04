@@ -74,6 +74,30 @@ function RootLayoutContent() {
             title: 'LifeMate AI Insights',
           }}
         />
+        <Stack.Screen
+          name="contacts"
+          options={{
+            title: 'Contacts',
+          }}
+        />
+        <Stack.Screen
+          name="split-expenses"
+          options={{
+            title: 'Split Expenses',
+          }}
+        />
+        <Stack.Screen
+          name="receipt-scanner"
+          options={{
+            title: 'Receipt Scanner',
+          }}
+        />
+        <Stack.Screen
+          name="notifications"
+          options={{
+            title: 'Notifications & Alerts',
+          }}
+        />
       </Stack>
 
       {/* Animated Splash Screen Overlay */}
