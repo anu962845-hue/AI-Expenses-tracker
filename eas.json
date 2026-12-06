@@ -1,15 +1,11 @@
 {
   "cli": {
-    "version": ">= 14.0.0",
-    "appVersionSource": "local"
+    "version": ">= 14.0.0"
   },
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal",
-      "env": {
-        "EXPO_PUBLIC_API_URL": "https://ai-expenses-tracker-ddrm.onrender.com/api"
-      }
+      "distribution": "internal"
     },
     "preview": {
       "distribution": "internal",
