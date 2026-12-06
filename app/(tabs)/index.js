@@ -11,6 +11,7 @@ import {
   Alert
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useApp } from '../../context/AppContext';
 import { BalanceCard } from '../../components/BalanceCard';
@@ -111,6 +112,10 @@ export default function HomeScreen() {
           />
         }
       >
+        <LinearGradient
+          colors={isDark ? ['#2E1065', '#0F0D1A'] : ['#EDE9FE', '#F6F5FB']}
+          style={styles.topGradientBackdrop}
+        />
         {/* Top Header */}
         <View style={styles.headerRow}>
           <View>
@@ -229,6 +234,16 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingTop: StatusBar.currentHeight ? StatusBar.currentHeight + 8 : 16,
     paddingBottom: 20,
+    position: 'relative',
+  },
+  topGradientBackdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 240,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
   },
   headerRow: {
     flexDirection: 'row',

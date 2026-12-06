@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#172554"
+      "backgroundColor": "#4C1D95"
     },
     "ios": {
       "supportsTablet": true,
@@ -18,7 +18,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#172554",
+        "backgroundColor": "#4C1D95",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "package": "com.lifemateai.app",

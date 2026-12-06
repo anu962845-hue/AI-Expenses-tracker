@@ -17,7 +17,7 @@ export const BalanceCard = ({
 
   return (
     <LinearGradient
-      colors={['#172554', '#1E3A8A', '#1E40AF']}
+      colors={['#A78BFA', '#8B5CF6', '#6D28D9']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.card}
@@ -25,7 +25,7 @@ export const BalanceCard = ({
       {/* Card Header */}
       <View style={styles.topRow}>
         <View style={styles.badge}>
-          <Ionicons name="shield-checkmark" size={14} color="#60A5FA" />
+          <Ionicons name="shield-checkmark" size={14} color="#EDE9FE" />
           <Text style={styles.badgeText}>LifeMate Financial</Text>
         </View>
 
@@ -37,7 +37,7 @@ export const BalanceCard = ({
           <Ionicons
             name={hideBalance ? 'eye-off-outline' : 'eye-outline'}
             size={20}
-            color="#93C5FD"
+            color="#EDE9FE"
           />
         </TouchableOpacity>
       </View>
@@ -98,13 +98,13 @@ export const BalanceCard = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 24,
+    borderRadius: 26,
     padding: 20,
     marginHorizontal: 16,
     marginVertical: 12,
-    shadowColor: '#1E3A8A',
+    shadowColor: '#7C3AED',
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.32,
     shadowRadius: 18,
     elevation: 8,
   },
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   balanceLabel: {
-    color: '#93C5FD',
+    color: '#EDE9FE',
     fontSize: 13,
     fontWeight: '500',
     textTransform: 'uppercase',
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statLabel: {
-    color: '#93C5FD',
+    color: '#EDE9FE',
     fontSize: 11,
     fontWeight: '500',
   },

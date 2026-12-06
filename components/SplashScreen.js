@@ -52,7 +52,7 @@ export const SplashScreen = ({ onFinish }) => {
   return (
     <Animated.View style={[styles.container, { opacity: fadeAnim }]}>
       <LinearGradient
-        colors={['#0F172A', '#172554', '#1E3A8A']}
+        colors={['#2E1065', '#4C1D95', '#6D28D9']}
         style={StyleSheet.absoluteFillObject}
       />
 
@@ -60,7 +60,7 @@ export const SplashScreen = ({ onFinish }) => {
         {/* Logo Shield */}
         <Animated.View style={[styles.logoCircle, { transform: [{ scale: pulseAnim }] }]}>
           <LinearGradient
-            colors={['#2563EB', '#1D4ED8', '#1E40AF']}
+            colors={['#A78BFA', '#8B5CF6', '#7C3AED']}
             style={styles.logoGradient}
           >
             <Ionicons name="wallet" size={44} color="#FFFFFF" />
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     zIndex: 99999,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#0F172A',
+    backgroundColor: '#2E1065',
   },
   content: {
     alignItems: 'center',
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     height: 104,
     borderRadius: 52,
     marginBottom: 20,
-    shadowColor: '#2563EB',
+    shadowColor: '#8B5CF6',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.5,
     shadowRadius: 20,
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   tagline: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#93C5FD',
+    color: '#DDD6FE',
     textAlign: 'center',
     marginBottom: 24,
     letterSpacing: 0.2,
@@ -138,13 +138,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
   },
   collegeText: {
-    color: '#E0F2FE',
+    color: '#F5F3FF',
     fontSize: 12,
     fontWeight: '600',
   },
@@ -157,6 +157,6 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#60A5FA',
+    backgroundColor: '#C4B5FD',
   },
 });

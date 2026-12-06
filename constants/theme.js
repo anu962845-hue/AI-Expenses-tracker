@@ -1,9 +1,9 @@
 export const COLORS = {
-  primary: '#172554', // Navy Blue
-  primaryLight: '#1E3A8A',
-  primaryLighter: '#2563EB15',
-  secondary: '#2563EB', // Royal Blue
-  secondaryLight: '#60A5FA',
+  primary: '#4C1D95', // Deep Violet
+  primaryLight: '#6D28D9',
+  primaryLighter: '#7C3AED15',
+  secondary: '#7C3AED', // Lavender-Purple Accent
+  secondaryLight: '#A78BFA',
   accent: '#F59E0B', // Amber
   accentLight: '#FEF3C7',
   success: '#16A34A', // Green
@@ -15,26 +15,26 @@ export const COLORS = {
   info: '#0284C7',
   infoLight: '#E0F2FE',
   
-  // Neutral Light Theme
-  background: '#F8FAFC',
+  // Neutral Light Theme (Soft Lavender-White)
+  background: '#F6F5FB',
   card: '#FFFFFF',
-  cardAlt: '#F1F5F9',
+  cardAlt: '#F2EFFA',
   text: '#0F172A',
   textSecondary: '#64748B',
   textMuted: '#94A3B8',
-  border: '#E2E8F0',
-  borderLight: '#F1F5F9',
+  border: '#EAE6F7',
+  borderLight: '#F3F0FA',
 
   // Dark Theme
   dark: {
-    background: '#0B1120',
-    card: '#1E293B',
-    cardAlt: '#0F172A',
+    background: '#0F0D1A',
+    card: '#1A162B',
+    cardAlt: '#141023',
     text: '#F8FAFC',
-    textSecondary: '#94A3B8',
-    textMuted: '#64748B',
-    border: '#334155',
-    borderLight: '#1E293B',
+    textSecondary: '#A8A2C4',
+    textMuted: '#6E688A',
+    border: '#2E2847',
+    borderLight: '#231E38',
   }
 };
 

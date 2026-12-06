@@ -14,13 +14,13 @@ function RootLayoutContent() {
     <View style={styles.container}>
       <StatusBar
         style={isDark ? 'light' : 'dark'}
-        backgroundColor={isDark ? '#0B1120' : '#F8FAFC'}
+        backgroundColor={isDark ? '#0F0D1A' : '#F6F5FB'}
       />
 
       <Stack
         screenOptions={{
           headerStyle: {
-            backgroundColor: isDark ? '#1E293B' : '#FFFFFF',
+            backgroundColor: isDark ? '#1A162B' : '#FFFFFF',
           },
           headerTintColor: isDark ? '#F8FAFC' : '#0F172A',
           headerTitleStyle: {
@@ -28,7 +28,7 @@ function RootLayoutContent() {
           },
           headerShadowVisible: false,
           contentStyle: {
-            backgroundColor: isDark ? '#0B1120' : '#F8FAFC',
+            backgroundColor: isDark ? '#0F0D1A' : '#F6F5FB',
           },
         }}
       >
