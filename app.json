@@ -23,8 +23,11 @@
       },
       "package": "com.lifemateai.app",
       "permissions": [
-        "RECEIVE_BOOT_COMPLETED",
-        "SCHEDULE_EXACT_ALARM"
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS"
       ]
     },
     "web": {
@@ -57,8 +60,9 @@
         }
       },
       "eas": {
-        "projectId": "08e8f0a7-cacd-4574-89ae-8d5c065bfa36"
+        "projectId": "86fa0a7f-cb26-4679-8fbd-5d437858a14d"
       }
-    }
+    },
+    "owner": "soulhpsingh"
   }
 }
